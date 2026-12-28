@@ -1,16 +1,35 @@
-# Parrot — landing site
+# Parrot: landing site
 
-A tiny static page presenting the app and linking to downloads (GitHub Releases).
-Stack: **Vite + Tailwind v4** (no framework). One page, no backend. Reuses the app's
-"Sky Blueprint" design tokens so the site and the app look like one product.
+A static page presenting the app and linking to downloads (GitHub Releases). One set of lines,
+drawn on a canvas, tells what Parrot does as you scroll. The rules it follows are in
+[docs/specs/landing-page.md](../docs/specs/landing-page.md).
+
+Stack: **Vite + Tailwind v4 + TypeScript**, no framework, no animation library, no backend. It
+reuses the app's "Empower" design tokens so the site and the app look like one product.
 
 Standalone (not in the repo's frontend Bun project):
 
 ```bash
 pnpm install   # run inside site/
 pnpm dev       # local preview
-pnpm build     # static output → dist/
+pnpm check     # types
+pnpm test      # unit tests (Node's own runner, needs Node 22.18 or later)
+pnpm build     # static output in dist/
+pnpm engrave   # only when the logo changes: redraws the parrot's lines (needs ffmpeg)
 ```
 
-Deploys to **GitHub Pages** automatically via `.github/workflows/deploy-site.yml` (or push
-`dist/` to any static host). The download link in `index.html` points at GitHub Releases.
+| Where | What |
+|---|---|
+| [`index.html`](index.html) | All the words, and the script that picks the layout before the first paint |
+| [`src/story/timeline.ts`](src/story/timeline.ts) | When each scene happens, as pure functions of the scroll position |
+| [`src/story/geometry.ts`](src/story/geometry.ts) | Where things sit for a given window |
+| [`src/story/strands.ts`](src/story/strands.ts) | Draws the lines for one moment |
+| [`src/story/sentence.ts`](src/story/sentence.ts) | The sentence that is typed, then spoken |
+| [`src/story/film.ts`](src/story/film.ts) | The pinned, moving version: scroll, captions, links |
+| [`src/story/stills.ts`](src/story/stills.ts) | The still version, one screen per scene |
+| [`src/story/story.ts`](src/story/story.ts) | Picks between the two |
+
+`public/app-*.webp` are screenshots of the app's real interface with example voices.
+
+Deploys to **GitHub Pages** automatically via
+[`.github/workflows/deploy-site.yml`](../.github/workflows/deploy-site.yml) on every push to `main`.

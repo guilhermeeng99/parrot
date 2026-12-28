@@ -1,0 +1,218 @@
+/* The story. Three layouts, one markup (docs/specs/landing-page.md, rule 3):
+   no JavaScript = stacked text; .js = one still screen per scene; .motion = one pinned stage. */
+@layer components {
+  #strands,
+  .caret {
+    display: none;
+  }
+  [data-scene] {
+    position: relative;
+    padding: calc(var(--header) + 40px) var(--gutter) 40px;
+  }
+  .js .still-parrot {
+    display: none;
+  }
+  .still-parrot {
+    width: min(56vw, 300px);
+    height: auto;
+    margin-bottom: 40px;
+  }
+
+  h1 {
+    font-size: clamp(min(2.7rem, 12vw), min(6.1vw, 11.5svh), 7rem);
+  }
+  h1 .line {
+    display: block;
+  }
+  [data-scene] h2 {
+    font-size: clamp(2.5rem, min(5.4vw, 10svh), 6rem);
+  }
+  [data-scene] :is(h1, h2) + p {
+    margin-top: 22px;
+  }
+  .caption p {
+    max-width: 30em;
+    color: var(--color-ash-gray);
+    font-size: clamp(1rem, 1.35vw, 1.3rem);
+  }
+  .caption .note {
+    margin-top: 20px;
+    font-size: 0.95rem;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 30px;
+  }
+  .below-voice {
+    margin-top: 22px;
+  }
+
+  /* The ruled line under each row is drawn by the canvas from this line height. */
+  #sentence {
+    margin-top: 32px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(2.1rem, min(6.4vw, 11svh), 7.5rem);
+    letter-spacing: -0.035em;
+    line-height: 1.5;
+  }
+  .sentence-copy {
+    position: relative;
+    display: block;
+  }
+  .word {
+    display: inline-block;
+  }
+  /* Contrast themes put a solid box behind text, which would hide the waves the words turn into. */
+  @media (forced-colors: active) {
+    .sentence-copy {
+      forced-color-adjust: none;
+      color: CanvasText;
+    }
+  }
+  .caret {
+    position: absolute;
+    top: -0.42em;
+    left: 0.06em;
+    width: max(3px, 0.05em);
+    height: 0.84em;
+    background: var(--color-button-yellow);
+  }
+
+  /* With JavaScript every scene is one screen with its drawing behind the text. */
+  .js [data-scene] {
+    min-height: 100svh;
+    padding: calc(var(--header) + 3svh) var(--gutter) max(28px, 4svh);
+    display: flex;
+    flex-direction: column;
+  }
+  .js [data-scene] > canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .js .caption,
+  .js #sentence {
+    position: relative;
+  }
+  .js [data-scene="hero"],
+  .js [data-scene="voice"],
+  .js [data-scene="download"] {
+    justify-content: flex-end;
+  }
+  /* Room for the taller caption that replaces this one while the sentence is on screen. */
+  .js [data-scene="type"] .caption {
+    flex: none;
+    min-height: var(--speak-height, 0px);
+    margin-bottom: 14px;
+  }
+  .js :is([data-scene="type"], [data-scene="speak"]) h2 {
+    font-size: clamp(1.7rem, 3vw, 3rem);
+  }
+  .js [data-scene="speak"] h2 + p {
+    margin-top: 8px;
+  }
+  .js #sentence {
+    margin-top: auto;
+    margin-bottom: auto;
+  }
+
+  /* Side by side. Same query as SIDE_BY_SIDE in src/story/page.ts. */
+  @media (width >= 640px) and (min-aspect-ratio: 21/20) {
+    .js :is([data-scene="hero"], [data-scene="voice"], [data-scene="download"]) {
+      justify-content: safe center;
+    }
+    .js [data-scene="hero"] .caption {
+      width: calc(49vw - var(--gutter));
+    }
+    .js [data-scene="voice"] .caption {
+      width: calc(42vw - var(--gutter));
+    }
+    /* The voice leaving the beak runs between the heading and the button. */
+    .js [data-scene="download"] {
+      padding-left: 51vw;
+    }
+    .js [data-scene="download"] h2 {
+      font-size: clamp(1.9rem, min(4.9vw, 10svh), 5.5rem);
+      white-space: nowrap;
+    }
+    .js .below-voice {
+      margin-top: 17svh;
+    }
+  }
+  @media (width >= 640px) and (min-aspect-ratio: 21/20) and (height >= 640px) {
+    .js [data-scene="download"] {
+      padding-top: calc(var(--header) + 13svh);
+    }
+  }
+  @media (height < 500px) {
+    .js h1 {
+      font-size: min(6.1vw, 11.5svh);
+    }
+    .caption p {
+      font-size: 0.95rem;
+      line-height: 1.45;
+    }
+    .actions {
+      gap: 8px;
+    }
+    .actions .button {
+      min-height: 44px;
+      padding: 0 16px;
+      font-size: 0.93rem;
+    }
+    [data-scene] :is(h1, h2) + p {
+      margin-top: 10px;
+    }
+    .actions {
+      margin-top: 16px;
+    }
+    .caption .note {
+      margin-top: 10px;
+      font-size: 0.8rem;
+    }
+  }
+
+  .motion #film {
+    height: calc((var(--film-end, 8.4) + 1) * 100svh);
+  }
+  .motion #stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: clip;
+  }
+  .motion #strands {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .motion .caret {
+    display: block;
+  }
+  .motion [data-scene] {
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+    pointer-events: none;
+  }
+  .motion .caption {
+    opacity: var(--shown, 0);
+    translate: 0 var(--shift, 0px);
+  }
+  .motion [data-scene="hero"] .caption {
+    opacity: var(--shown, 1);
+  }
+  .motion .is-shown .caption {
+    pointer-events: auto;
+  }
+  /* Until the story splits it into letters, the sentence would sit on top of the hero. */
+  .motion #sentence:not(:has(.word)) {
+    visibility: hidden;
+  }
+}

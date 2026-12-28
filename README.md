@@ -19,7 +19,7 @@ Windows
 Parrot does exactly two things, and tries to do them without making you fight it:
 
 1. **Clone** — record or upload a few seconds of a voice, save it as a reusable profile.
-2. **Speak** — type text, pick a voice, get natural speech back. Play it or export a `.wav`.
+2. **Speak** — type text, pick a voice, get natural speech back. Play it or export an MP3.
 
 Everything runs locally on CUDA / CPU (auto-detected). Your reference audio never leaves your machine.
 
@@ -31,14 +31,14 @@ The clone-and-speak MVP is built end to end — engine (FastAPI sidecar), UI (Sv
 
 ## Install
 
-> Signed installers aren't published yet (pre-1.0). Build from source below. When released, Parrot ships as a single Windows **MSI**; unsigned dev builds trip SmartScreen — use **More info → Run anyway** (never disable SmartScreen globally).
+> Early builds (pre-1.0) are on [GitHub Releases](https://github.com/guilhermeeng99/parrot/releases/latest), as a `setup.exe` and an MSI. They are not code-signed yet, so they trip SmartScreen: use **More info → Run anyway** (never disable SmartScreen globally). Or build from source below.
 
 ## Build from source
 
 Prerequisites: [Bun](https://bun.sh), [Rust](https://rustup.rs) (+ the [Tauri Windows prerequisites](https://tauri.app/start/prerequisites/): MSVC build tools, WebView2), [uv](https://docs.astral.sh/uv/).
 
 ```bash
-git clone <your-parrot-repo> parrot && cd parrot
+git clone https://github.com/guilhermeeng99/parrot.git && cd parrot
 
 # Python engine (sidecar). The PyTorch ML stack lives in the `engine` extra:
 cd sidecar && uv sync --extra engine && cd ..
