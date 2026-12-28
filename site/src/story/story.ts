@@ -1,7 +1,7 @@
 // Picks the version of the story that suits the visitor, and changes it if the window stops
 // suiting it: the pinned film, or one still screen per scene. See docs/specs/landing-page.md.
 import { Film } from "./film.ts";
-import { captionsFit, find, restorePast } from "./page.ts";
+import { captionsFit, find, restoreEnd } from "./page.ts";
 import { splitSentence } from "./sentence.ts";
 import { Stills } from "./stills.ts";
 
@@ -34,7 +34,7 @@ export function startStory(): void {
       running = pinned ? new Film(sentence) : new Stills(sentence);
     }
     if (!running || !place) return;
-    if (place.past > 0) restorePast(place.past);
+    if (place.end !== undefined) restoreEnd(place.end);
     else if (place.scene !== "hero") running.goTo(place.scene);
   };
 

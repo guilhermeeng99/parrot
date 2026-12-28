@@ -9,10 +9,10 @@ const EDGE = 12;
 /** Side by side or stacked: the same query story.css uses, so the two can never disagree. */
 const SIDE_BY_SIDE = "(width >= 640px) and (min-aspect-ratio: 21/20)";
 
-/** Where the reader is: a scene, or some px past the end of the whole story. */
+/** Where the reader is: in a scene, or, once the story scrolls away, where its end sits on screen. */
 export interface Place {
   scene: SceneId;
-  past: number;
+  end: number | undefined;
 }
 
 export interface Brush {
@@ -33,13 +33,16 @@ export const sceneEls = () => [...document.querySelectorAll<HTMLElement>("[data-
 export const sceneId = (el: HTMLElement) => el.dataset["scene"] as SceneId;
 export const headerHeight = () => find(".site-header").offsetHeight;
 
-/** Px between the end of the story and the first visible line of the page, 0 while inside it. */
-export const readPast = () => Math.max(0, headerHeight() - find("#film").getBoundingClientRect().bottom);
+/** Where the end of the story sits, in px from the top, if it has scrolled above `line`. */
+export function readEnd(line: number): number | undefined {
+  const { bottom } = find("#film").getBoundingClientRect();
+  return bottom < line - 1 ? bottom : undefined;
+}
 
-/** Puts the reader back below the story after its height changed. */
-export function restorePast(past: number): void {
-  const bottom = window.scrollY + find("#film").getBoundingClientRect().bottom;
-  window.scrollTo({ top: bottom - headerHeight() + past, behavior: "instant" });
+/** Puts the end of the story back where it was after its height changed. */
+export function restoreEnd(end: number): void {
+  const { bottom } = find("#film").getBoundingClientRect();
+  window.scrollBy({ top: bottom - end, behavior: "instant" });
 }
 
 export function brushFor(canvas: HTMLCanvasElement): Brush {

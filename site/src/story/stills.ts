@@ -9,7 +9,7 @@ import {
   type Place,
   readBox,
   readLines,
-  readPast,
+  readEnd,
   sceneEl,
   sceneEls,
   sceneId,
@@ -29,7 +29,7 @@ export class Stills {
   private readonly observer: ResizeObserver;
   private readonly off = new AbortController();
   /** Noted while scrolling: once the window has changed, the scroll position means another scene. */
-  private kept: Place = { scene: "hero", past: 0 };
+  private kept: Place = { scene: "hero", end: undefined };
 
   constructor(private readonly sentence: Sentence) {
     this.stills = sceneEls().map((el) => {
@@ -53,7 +53,7 @@ export class Stills {
   private remember(): void {
     const middle = window.innerHeight / 2;
     const still = this.stills.find(({ el }) => el.getBoundingClientRect().bottom > middle);
-    this.kept = { scene: still ? sceneId(still.el) : "download", past: readPast() };
+    this.kept = { scene: still ? sceneId(still.el) : "download", end: readEnd(middle) };
   }
 
   goTo(id: SceneId): void {

@@ -9,8 +9,8 @@ import {
   type Place,
   readBox,
   readLines,
-  readPast,
-  restorePast,
+  readEnd,
+  restoreEnd,
   sceneEls,
   sceneId,
 } from "./page.ts";
@@ -40,8 +40,8 @@ export class Film {
   private raf = 0;
   private visible = true;
   private ratio = window.devicePixelRatio;
-  /** Screens scrolled into the film, and px scrolled past it: kept so a resize can restore them. */
-  private kept = { s: 0, past: 0 };
+  /** Screens scrolled into the film, and where its end sits once it scrolls away: a resize restores them. */
+  private kept: { s: number; end: number | undefined } = { s: 0, end: undefined };
   private readonly off = new AbortController();
   private readonly observers: { disconnect(): void }[] = [];
 
@@ -71,17 +71,17 @@ export class Film {
   /** Notes where the reader is, unless the window has just changed and nothing is measured yet. */
   private remember(): void {
     if (this.stage.clientHeight !== this.geometry.height) return;
-    this.kept = { s: this.goal(), past: readPast() };
+    this.kept = { s: this.goal(), end: readEnd(this.stage.clientHeight) };
   }
 
   /** Measures again and keeps the reader where they were: a screen of scroll has a new length. */
   refresh(): void {
-    const { s, past } = this.kept;
+    const { s, end } = this.kept;
     const moved = this.stage.clientHeight !== this.geometry.height;
     this.ratio = window.devicePixelRatio;
     this.geometry = this.measure();
     if (moved && s > 0) {
-      if (past > 0) restorePast(past);
+      if (end !== undefined) restoreEnd(end);
       else this.scrollToScreen(s, "instant");
       this.s = this.goal();
     }
@@ -117,7 +117,7 @@ export class Film {
 
   place(): Place {
     const begun = this.scenes.map(sceneId).filter((id) => SCENES[id].window[0] <= this.kept.s);
-    return { scene: begun[begun.length - 1] ?? "hero", past: this.kept.past };
+    return { scene: begun[begun.length - 1] ?? "hero", end: this.kept.end };
   }
 
   stop(): void {
