@@ -45,14 +45,18 @@ export class Film {
   private readonly off = new AbortController();
   private readonly observers: { disconnect(): void }[] = [];
 
-  constructor(private readonly sentence: Sentence) {
+  /** `first`: the page has just opened, so a hash in the address still says where to go. */
+  constructor(
+    private readonly sentence: Sentence,
+    first: boolean,
+  ) {
     this.track.style.setProperty("--film-end", String(FILM_END));
     this.geometry = this.measure();
     this.remember();
     this.s = this.kept.s;
     if (this.s > 0) this.intro = 1;
     this.listen();
-    this.followHash();
+    this.followHash(first);
     // Now, not on the first frame: a tab opened in the background gets no frames at all.
     this.render();
     this.wake();
@@ -97,7 +101,10 @@ export class Film {
     const onResize = new ResizeObserver(() => this.refresh());
     onResize.observe(this.stage);
     const onView = new IntersectionObserver(([entry]) => {
-      this.visible = entry?.isIntersecting ?? true;
+      const visible = entry?.isIntersecting ?? true;
+      // Back from below: start at the scene that belongs here instead of racing through the others.
+      if (visible && !this.visible) this.s = this.goal();
+      this.visible = visible;
       this.wake();
     });
     onView.observe(this.stage);
@@ -163,7 +170,7 @@ export class Film {
     find(`[data-scene="${id}"] :is(h1, h2)`).focus({ preventScroll: true });
   }
 
-  private followHash(): void {
+  private followHash(first: boolean): void {
     const jump = () => {
       const id = this.sceneFor(location.hash);
       if (id) this.goTo(id, "instant");
@@ -171,7 +178,7 @@ export class Film {
     window.addEventListener("hashchange", jump, { signal: this.off.signal });
     const [entry] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
     // On a reload or a step back the browser already restores the reader's own position.
-    if (entry?.type === "navigate" && location.hash) requestAnimationFrame(jump);
+    if (first && entry?.type === "navigate" && location.hash) requestAnimationFrame(jump);
   }
 
   private showFocused(e: FocusEvent): void {

@@ -31,7 +31,7 @@ export function startStory(): void {
     if (!same) {
       running?.stop();
       root.classList.toggle("motion", pinned);
-      running = pinned ? new Film(sentence) : new Stills(sentence);
+      running = pinned ? new Film(sentence, !place) : new Stills(sentence);
     }
     if (!running || !place) return;
     if (place.end !== undefined) restoreEnd(place.end);

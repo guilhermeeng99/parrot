@@ -25,7 +25,8 @@
     display: block;
   }
   [data-scene] h2 {
-    font-size: clamp(2.5rem, min(5.4vw, 10svh), 6rem);
+    /* 12vw, as in the h1: with larger browser text the longest word still has to fit a phone. */
+    font-size: clamp(min(2.5rem, 12vw), min(5.4vw, 10svh), 6rem);
   }
   [data-scene] :is(h1, h2) + p {
     margin-top: 22px;
@@ -214,5 +215,49 @@
   /* Until the story splits it into letters, the sentence would sit on top of the hero. */
   .motion #sentence:not(:has(.word)) {
     visibility: hidden;
+  }
+
+  /* On paper there is no scroll: all the text, one scene after the other, without the drawing. */
+  @media print {
+    .motion #film,
+    .motion #stage,
+    .js [data-scene] {
+      position: static;
+      height: auto;
+      min-height: 0;
+      overflow: visible;
+    }
+    .js [data-scene] {
+      display: block;
+      padding-block: 16px;
+      padding-left: var(--gutter);
+      break-inside: avoid;
+    }
+    .js .caption {
+      width: auto !important;
+      opacity: 1 !important;
+      translate: none;
+    }
+    .js #sentence {
+      margin: 0;
+      font-size: 1.6rem;
+    }
+    .js .sentence-copy {
+      visibility: visible !important;
+    }
+    .js :is(.letter, .word) {
+      opacity: 1 !important;
+    }
+    .js canvas,
+    .js .caret,
+    .skip {
+      display: none !important;
+    }
+    .js .below-voice {
+      margin-top: 12px;
+    }
+    .site-header {
+      position: static;
+    }
   }
 }

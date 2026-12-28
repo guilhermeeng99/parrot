@@ -38,7 +38,7 @@
     background-color: var(--color-deep-space);
     color: var(--color-cloud-whisper);
     font-family: var(--font-body);
-    font-size: 17px;
+    font-size: 1.0625rem;
     line-height: 1.55;
   }
   h1,
@@ -70,7 +70,8 @@
     background: var(--color-button-yellow);
     color: var(--color-night-sky);
     font-weight: 600;
-    white-space: nowrap;
+    line-height: 1.25;
+    text-align: center;
     transition: filter 0.15s, border-color 0.15s;
   }
   .button:hover {
@@ -136,7 +137,7 @@
     gap: 10px;
     min-height: 44px;
     font-family: var(--font-display);
-    font-size: 22px;
+    font-size: 1.375rem;
     font-weight: 700;
     letter-spacing: -0.03em;
   }
@@ -146,7 +147,8 @@
     padding: clamp(96px, 10vw, 176px) var(--gutter) clamp(72px, 7.5vw, 128px);
   }
   .details h2 {
-    font-size: clamp(2.5rem, 5.2vw, 5.25rem);
+    /* 17vw only counts with larger browser text: the longest word still has to fit a phone. */
+    font-size: clamp(min(2.5rem, 17vw), 5.2vw, 5.25rem);
   }
   .screens {
     display: grid;
@@ -215,12 +217,13 @@
     gap: 28px;
   }
 
-  @media (width < 380px) {
+  /* em, not px: with larger browser text the header runs out of room sooner. */
+  @media (width < 23.75em) {
     .site-header nav a:not(.button) {
       display: none;
     }
   }
-  @media (width < 640px) {
+  @media (width < 40em) {
     .actions .button {
       padding: 0 20px;
     }
