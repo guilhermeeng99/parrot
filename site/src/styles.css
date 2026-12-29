@@ -2,6 +2,9 @@
 @import "./fonts.css";
 @import "./story.css";
 
+/* The old page brings its own CSS: its class names must not add rules to this one. */
+@source not "../public/old";
+
 /* Parrot landing-page tokens: "Empower" dark command center, mirroring the app's
    @theme block in frontend/src/app.css. Button Yellow is the lone accent (never text). */
 @theme {

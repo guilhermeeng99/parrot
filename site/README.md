@@ -31,5 +31,9 @@ pnpm engrave   # only when the logo changes: redraws the parrot's lines (needs f
 
 `public/app-*.webp` are screenshots of the app's real interface with example voices.
 
+[`public/old/`](public/old/) is the page as it was before the story (built from `fa73d70`), kept to look
+back at: <https://guilhermeeng99.github.io/parrot/old/>. It is finished output with its own CSS and pictures,
+so nothing here changes it. No link leads to it and search engines are asked to leave it out.
+
 Deploys to **GitHub Pages** automatically via
 [`.github/workflows/deploy-site.yml`](../.github/workflows/deploy-site.yml) on every push to `main`.
